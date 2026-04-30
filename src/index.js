@@ -1,6 +1,7 @@
 import express  from "express";
 import connectdatabase from "./config/database.js";
 import User from "./models/usermodel.js";
+import productsRoutes from "./routes/productRoutes.js";
 
 const app = express()
 const port = 300
@@ -44,8 +45,41 @@ async function register(req,res) {
 
 }
 
-app.post("/register",register)
+async function createProduct(req,res) {
+    const {name,price,discountPrice,description,stock,image}=req.body;
+const products = await Product.create({
+
+    name,
+    price,
+    discountPrice,
+    description,
+    stock,
+    image
+});
+res.json({
+
+    message:"products create succesfully",
+    products,
+})
+
+}
+
+async function getProducts(req,res) {
+    const products = await Product.find();
+    res.json({
+
+        message:"products fetched successfully",
+        products,
+    })
+    
+}
+
+app.post("/register",register);
+app.use("/products",productsRoutes)
+
 connectdatabase()
+
+
 
 app.listen(port,()=>{
 
